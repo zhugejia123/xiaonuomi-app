@@ -1,0 +1,16 @@
+{
+  "appId": "com.xiaonuomi.app",
+  "appName": "小糯米",
+  "webDir": "www",
+  "bundledWebRuntime": true,
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 3000,
+      "launchAutoHide": true,
+      "backgroundColor": "#F1F8E9",
+      "androidScaleType": "CENTER_CROP",
+      "splashImgeEndScaleType": "CENTER_CROP",
+      "showSpinner": false
+    }
+  }
+}

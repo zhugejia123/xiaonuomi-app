@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>小糯米 - 原生功能演示</title>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+            padding: 20px;
+            background: linear-gradient(135deg, #F1F8E9, #E8F0E3);
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #5B8C5A;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+        .feature-card {
+            background: #f9f9f9;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-left: 4px solid #5B8C5A;
+        }
+        .feature-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        .feature-desc {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+        button {
+            background: linear-gradient(135deg, #5B8C5A, #2E7D32);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+        button:hover {
+            transform: scale(1.05);
+        }
+        button:active {
+            transform: scale(0.95);
+        }
+        .result {
+            background: #E8F5E9;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+            font-size: 13px;
+            color: #2E7D32;
+            display: none;
+        }
+        .result.show {
+            display: block;
+        }
+        img {
+            max-width: 100%;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+        .code-block {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            overflow-x: auto;
+            margin-top: 15px;
+            display: none;
+        }
+        .code-block.show {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🍼 小糯米 - 原生功能演示</h1>
+        <p class="subtitle">此页面展示如何使用 Capacitor 调用安卓原生功能</p>
+        
+        <!-- 相机功能 -->
+        <div class="feature-card">
+            <div class="feature-title">📷 相机功能</div>
+            <div class="feature-desc">调用原生相机拍照，用于记录宝宝照片、成长记录等</div>
+            <button onclick="takePicture()">拍照</button>
+            <button onclick="selectPicture()">从相册选择</button>
+            <div class="result" id="camera-result"></div>
+            <img id="camera-image" style="display:none;">
+            <div class="code-block" id="camera-code"></div>
+        </div>
+        
+        <!-- 分享功能 -->
+        <div class="feature-card">
+            <div class="feature-title">📤 分享功能</div>
+            <div class="feature-desc">调用原生分享对话框，分享宝宝记录、照片给家人</div>
+            <button onclick="shareText()">分享文字</button>
+            <button onclick="shareUrl()">分享链接</button>
+            <div class="result" id="share-result"></div>
+            <div class="code-block" id="share-code"></div>
+        </div>
+        
+        <!-- 本地通知 -->
+        <div class="feature-card">
+            <div class="feature-title">🔔 本地通知</div>
+            <div class="feature-desc">发送本地通知提醒，如喂奶时间、打疫苗提醒等</div>
+            <button onclick="sendNotification()">立即通知</button>
+            <button onclick="scheduleNotification()">定时通知（1分钟后）</button>
+            <div class="result" id="notification-result"></div>
+            <div class="code-block" id="notification-code"></div>
+        </div>
+        
+        <!-- 文件系统 -->
+        <div class="feature-card">
+            <div class="feature-title">💾 文件系统</div>
+            <div class="feature-desc">读写文件，用于导出宝宝数据、备份记录等</div>
+            <button onclick="writeFile()">写入文件</button>
+            <button onclick="readFile()">读取文件</button>
+            <div class="result" id="file-result"></div>
+            <div class="code-block" id="file-code"></div>
+        </div>
+        
+        <!-- 设备信息 -->
+        <div class="feature-card">
+            <div class="feature-title">📱 设备信息</div>
+            <div class="feature-desc">获取设备信息，用于统计分析、问题排查等</div>
+            <button onclick="getDeviceInfo()">获取设备信息</button>
+            <div class="result" id="device-result"></div>
+            <div class="code-block" id="device-code"></div>
+        </div>
+        
+        <!-- 网络状态 -->
+        <div class="feature-card">
+            <div class="feature-title">🌐 网络状态</div>
+            <div class="feature-desc">检测网络连接状态，离线时提示用户</div>
+            <button onclick="getNetworkStatus()">检查网络</button>
+            <button onclick="startNetworkListener()">监听网络变化</button>
+            <div class="result" id="network-result"></div>
+            <div class="code-block" id="network-code"></div>
+        </div>
+    </div>
+    
+    <script>
+        // 检查 Capacitor 是否可用
+        if (typeof Capacitor === 'undefined') {
+            alert('⚠️ Capacitor 未加载！\n\n请在安卓 App 中打开此页面（通过 Capacitor 打包的应用）。\n\n当前是浏览器环境，原生功能不可用。');
+        }
+        
+        // ===== 1. 相机功能 =====
+        async function takePicture() {
+            try {
+                const image = await Capacitor.Plugins.Camera.getPhoto({
+                    quality: 90,
+                    allowEditing: true,
+                    resultType: 'base64',
+                    source: 'CAMERA'
+                });
+                
+                document.getElementById('camera-result').innerHTML = '✅ 拍照成功！';
+                document.getElementById('camera-result').classList.add('show');
+                document.getElementById('camera-image').src = `data:image/jpeg;base64,${image.base64String}`;
+                document.getElementById('camera-image').style.display = 'block';
+                document.getElementById('camera-code').innerHTML = `<pre>// 调用相机拍照
+const image = await Capacitor.Plugins.Camera.getPhoto({
+  quality: 90,
+  allowEditing: true,
+  resultType: 'base64',
+  source: 'CAMERA'
+});</pre>`;
+                document.getElementById('camera-code').classList.add('show');
+            } catch (error) {
+                document.getElementById('camera-result').innerHTML = `❌ 错误: ${error.message}`;
+                document.getElementById('camera-result').classList.add('show');
+            }
+        }
+        
+        async function selectPicture() {
+            try {
+                const image = await Capacitor.Plugins.Camera.getPhoto({
+                    quality: 90,
+                    allowEditing: true,
+                    resultType: 'base64',
+                    source: 'PHOTOS'
+                });
+                
+                document.getElementById('camera-result').innerHTML = '✅ 选择照片成功！';
+                document.getElementById('camera-result').classList.add('show');
+                document.getElementById('camera-image').src = `data:image/jpeg;base64,${image.base64String}`;
+                document.getElementById('camera-image').style.display = 'block';
+            } catch (error) {
+                document.getElementById('camera-result').innerHTML = `❌ 错误: ${error.message}`;
+                document.getElementById('camera-result').classList.add('show');
+            }
+        }
+        
+        // ===== 2. 分享功能 =====
+        async function shareText() {
+            try {
+                await Capacitor.Plugins.Share.share({
+                    title: '小糯米 - 宝宝成长记录',
+                    text: '我家宝宝今天学会翻身啦！🎉 查看小糯米 App 记录更多成长瞬间。',
+                    dialogTitle: '分享给宝宝家人'
+                });
+                
+                document.getElementById('share-result').innerHTML = '✅ 分享对话框已打开！';
+                document.getElementById('share-result').classList.add('show');
+                document.getElementById('share-code').innerHTML = `<pre>// 分享文字
+await Capacitor.Plugins.Share.share({
+  title: '小糯米 - 宝宝成长记录',
+  text: '我家宝宝今天学会翻身啦！',
+  dialogTitle: '分享给宝宝家人'
+});</pre>`;
+                document.getElementById('share-code').classList.add('show');
+            } catch (error) {
+                document.getElementById('share-result').innerHTML = `❌ 错误: ${error.message}`;
+                document.getElementById('share-result').classList.add('show');
+            }
+        }
+        
+        async function shareUrl() {
+            try {
+                await Capacitor.Plugins.Share.share({
+                    title: '小糯米 App',
+                    text: '快来使用小糯米 App，记录宝宝成长每一刻！',
+                    url: 'https://xiaonuomi.com',
+                    dialogTitle: '推荐给朋友'
+                });
+                
+                document.getElementById('share-result').innerHTML = '✅ 分享链接成功！';
+                document.getElementById('share-result').classList.add('show');
+            } catch (error) {
+                document.getElementById('share-result').innerHTML = `❌ 错误: ${error.message}`;
+                document.getElementById('share-result').classList.add('show');
+            }
+        }
+        
+        // ===== 3. 本地通知 =====
+        async function sendNotification() {
+            try {
+                await Capacitor.Plugins.LocalNotifications.schedule({
+                    notifications: [{
+                        title: '小糯米提醒',
+                        body: '宝宝该喂奶啦！🍼',
+                        id: 1,
+                        schedule: { at: new Date(Date.now() + 1000) },
+                        sound: 'default',
+                        attachments: [],
+                        actionTypeId: '',
+                        extra: null
+                    }]
+                });
+                
+                document.getElementById('notification-result').innerHTML = '✅ 通知已发送！';
+                document.getElementById('notification-result').classList.add('show');
+                document.getElementById('notification-code').innerHTML = `<pre>// 发送本地通知
+await Capacitor.Plugins.LocalNotifications.schedule({
+  notifications: [{
+    title: '小糯米提醒',
+    body: '宝宝该喂奶啦！',
+    id: 1,
+    schedule: { at: new Date(Date.now() + 1000) }
+  }]
+});</pre>`;
+                document.getElementById('notification-code').classList.add('show');
+            } catch (error) {
+                document.getElementById('notification-result').innerHTML = `❌ 错误: ${error.message}`;
+                document.getElementById('notification-result').classList.add('show');
+            }
+        }
+        
+        async function scheduleNotification() {
+            try {
+                await Capacitor.Plugins.LocalNotifications.schedule({
+                    notifications: [{
+                        title: '小糯米提醒',
+                        body: '1分钟后提醒：该给宝宝量体温了🌡️',
+                        id: 2,
+                        schedule: { at: new Date(Date.now() + 60 * 1000) },
+                        sound: 'default'
+                    }]
+                });
+                
+                document.getElementById('notification-result').innerHTML = '✅ 定时通知已设置！1分钟后会收到提醒。';
+                document.getElementById('notification-result').classList.add('show');
+            } catch (error) {
+                document.getElementById('notification-result').innerHTML = `❌ 错误: ${error.message}`;
+                document.getElementById('notification-result').classList.add('show');
+            }
+        }
+        
+        // ===== 4. 文件系统 =====
+        async function writeFile() {
+            try {
+                await Capacitor.Plugins.Filesystem.writeFile({
+                    path: 'xiaonuomi-data.json',
+                    data: JSON.stringify({
+                        babyName: '小糯米',
+                        birthDate: '2026-01-01',
+                        records: []
+                    }),
+                    directory: 'DOCUMENTS',
+                    encoding: 'utf8'
+                });
+                
+                document.getElementById('file-result').innerHTML = '✅ 文件写入成功！数据已保存到 Documents/xiaonuomi-data.json';
+                document.getElementById('file-result').classList.add('show');
+                document.getElementById('file-code').innerHTML = `<pre>// 写入文件
+await Capacitor.Plugins.Filesystem.writeFile({
+  path: 'xiaonuomi-data.json',
+  data: JSON.stringify(data),
+  directory: 'DOCUMENTS',
+  encoding: 'utf8'
+});</pre>`;
+                document.getElementById('file-code').classList.add('show');
+            } catch (error) {
+                document.getElementById('file-result').innerHTML = `❌ 错误: ${error.message}`;
+                document.getElementById('file-result').classList.add('show');
+            }
+        }
+        
+        async function readFile() {
+            try {
+                const result = await Capacitor.Plugins.Filesystem.readFile({
+                    path: 'xiaonuomi-data.json',
+                    directory: 'DOCUMENTS',
+                    encoding: 'utf8'
+                });
+                
+                document.getElementById('file-result').innerHTML = `✅ 文件读取成功！<br><br>内容：<br><pre>${JSON.stringify(JSON.parse(result.data), null, 2)}</pre>`;
+                document.getElementById('file-result').classList.add('show');
+            } catch (error) {
+                document.getElementById('file-result').innerHTML = `❌ 错误: ${error.message}<br><br>提示：请先点击"写入文件"创建测试文件。`;
+                document.getElementById('file-result').classList.add('show');
+            }
+        }
+        
+        // ===== 5. 设备信息 =====
+        async function getDeviceInfo() {
+            try {
+                const info = await Capacitor.Plugins.Device.getInfo();
+                const battery = await Capacitor.Plugins.Device.getBatteryInfo();
+                
+                document.getElementById('device-result').innerHTML = `
+                    ✅ 设备信息获取成功！<br><br>
+                    <strong>型号：</strong>${info.model}<br>
+                    <strong>平台：</strong>${info.platform}<br>
+                    <strong>操作系统：</strong>${info.operatingSystem} ${info.osVersion}<br>
+                    <strong>内存：</strong>${info.memUsed} / ${info.memTotal} bytes<br>
+                    <strong>电池：</strong>${battery.batteryLevel * 100}%${battery.isCharging ? ' (充电中)' : ''}
+                `;
+                document.getElementById('device-result').classList.add('show');
+                document.getElementById('device-code').innerHTML = `<pre>// 获取设备信息
+const info = await Capacitor.Plugins.Device.getInfo();
+const battery = await Capacitor.Plugins.Device.getBatteryInfo();
+</pre>`;
+                document.getElementById('device-code').classList.add('show');
+            } catch (error) {
+                document.getElementById('device-result').innerHTML = `❌ 错误: ${error.message}`;
+                document.getElementById('device-result').classList.add('show');
+            }
+        }
+        
+        // ===== 6. 网络状态 =====
+        async function getNetworkStatus() {
+            try {
+                const status = await Capacitor.Plugins.Network.getStatus();
+                
+                document.getElementById('network-result').innerHTML = `
+                    ✅ 网络状态获取成功！<br><br>
+                    <strong>已连接：</strong>${status.connected ? '是' : '否'}<br>
+                    <strong>连接类型：</strong>${status.connectionType}<br>
+                    <strong>WIFI：</strong>${status.wifi ? '是' : '否'}
+                `;
+                document.getElementById('network-result').classList.add('show');
+                document.getElementById('network-code').innerHTML = `<pre>// 获取网络状态
+const status = await Capacitor.Plugins.Network.getStatus();
+</pre>`;
+                document.getElementById('network-code').classList.add('show');
+            } catch (error) {
+                document.getElementById('network-result').innerHTML = `❌ 错误: ${error.message}`;
+                document.getElementById('network-result').classList.add('show');
+            }
+        }
+        
+        function startNetworkListener() {
+            Capacitor.Plugins.Network.addListener('networkStatusChange', (status) => {
+                alert(`📡 网络状态变化：\n${status.connected ? '已连接' : '已断开'}\n类型：${status.connectionType}`);
+            });
+            
+            document.getElementById('network-result').innerHTML = '✅ 网络监听已启动！断开/连接网络时会弹窗提示。';
+            document.getElementById('network-result').classList.add('show');
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>小糯米 - 图标生成器</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; background: #f5f5f5; }
+    .container { max-width: 800px; margin: 0 auto; background: white; padding: 30px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+    h1 { color: #5B8C5A; }
+    .preview { display: flex; gap: 20px; margin: 20px 0; }
+    .icon-preview { text-align: center; }
+    .icon-preview canvas { border: 1px solid #ddd; border-radius: 8px; }
+    button { background: #5B8C5A; color: white; border: none; padding: 12px 24px; border-radius: 8px; font-size: 16px; cursor: pointer; margin: 10px 5px; }
+    button:hover { background: #2E7D32; }
+    .instructions { background: #f9f9f9; padding: 20px; border-radius: 8px; margin: 20px 0; }
+    .instructions code { background: #eee; padding: 2px 6px; border-radius: 3px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🍼 小糯米 App - 图标生成器</h1>
+    <p>此工具会生成安卓应用所需的所有图标尺寸。</p>
+    
+    <div class="preview">
+      <div class="icon-preview">
+        <canvas id="canvas36" width="36" height="36"></canvas>
+        <div>36x36 (LDPI)</div>
+      </div>
+      <div class="icon-preview">
+        <canvas id="canvas48" width="48" height="48"></canvas>
+        <div>48x48 (MDPI)</div>
+      </div>
+      <div class="icon-preview">
+        <canvas id="canvas72" width="72" height="72"></canvas>
+        <div>72x72 (HDPI)</div>
+      </div>
+      <div class="icon-preview">
+        <canvas id="canvas96" width="96" height="96"></canvas>
+        <div>96x96 (XHDPI)</div>
+      </div>
+      <div class="icon-preview">
+        <canvas id="canvas144" width="144" height="144"></canvas>
+        <div>144x144 (XXHDPI)</div>
+      </div>
+      <div class="icon-preview">
+        <canvas id="canvas192" width="192" height="192"></canvas>
+        <div>192x192 (XXXHDPI)</div>
+      </div>
+    </div>
+    
+    <div>
+      <button onclick="generateIcons()">生成所有图标</button>
+      <button onclick="downloadAll()">下载图标包</button>
+    </div>
+    
+    <div class="instructions">
+      <h3>📋 使用说明：</h3>
+      <ol>
+        <li>点击"生成所有图标"预览不同尺寸的图标</li>
+        <li>点击"下载图标包"下载ZIP文件</li>
+        <li>解压ZIP，将图标文件复制到安卓项目的对应目录：
+          <ul>
+            <li><code>mipmap-hdpi/</code> → ic_launcher.png (36x36)</li>
+            <li><code>mipmap-mdpi/</code> → ic_launcher.png (48x48)</li>
+            <li><code>mipmap-hdpi/</code> → ic_launcher.png (72x72)</li>
+            <li><code>mipmap-xhdpi/</code> → ic_launcher.png (96x96)</li>
+            <li><code>mipmap-xxhdpi/</code> → ic_launcher.png (144x144)</li>
+            <li><code>mipmap-xxxhdpi/</code> → ic_launcher.png (192x192)</li>
+          </ul>
+        </li>
+        <li>同样替换 <code>ic_launcher_round.png</code> (圆形图标)</li>
+      </ol>
+    </div>
+  </div>
+  
+  <script>
+    // 绘制图标到Canvas
+    function drawIcon(canvasId, size) {
+      const canvas = document.getElementById(canvasId);
+      const ctx = canvas.getContext('2d');
+      
+      // 背景渐变
+      const gradient = ctx.createRadialGradient(size/2, size/2, 0, size/2, size/2, size/2);
+      gradient.addColorStop(0, '#F1F8E9');
+      gradient.addColorStop(1, '#DCEDC8');
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, size, size);
+      
+      // 绘制简单的树图标
+      ctx.fillStyle = '#5B8C5A';
+      // 树干
+      ctx.fillRect(size*0.45, size*0.55, size*0.1, size*0.3);
+      // 树冠
+      ctx.beginPath();
+      ctx.arc(size*0.5, size*0.45, size*0.25, 0, Math.PI * 2);
+      ctx.fill();
+      
+      // 绘制手掌（简化）
+      ctx.fillStyle = '#FF8A65';
+      ctx.beginPath();
+      ctx.arc(size*0.7, size*0.65, size*0.12, 0, Math.PI * 2);
+      ctx.fill();
+      
+      // 文字（仅在足够大时显示）
+      if (size >= 72) {
+        ctx.fillStyle = '#5B8C5A';
+        ctx.font = `bold ${size*0.15}px Arial`;
+        ctx.textAlign = 'center';
+        ctx.fillText('小', size*0.35, size*0.85);
+        ctx.fillText('糯', size*0.65, size*0.85);
+      }
+    }
+    
+    // 生成所有尺寸的图标
+    function generateIcons() {
+      const sizes = [36, 48, 72, 96, 144, 192];
+      sizes.forEach(size => {
+        drawIcon(`canvas${size}`, size);
+      });
+      alert('✓ 图标已生成！请点击"下载图标包"');
+    }
+    
+    // 下载所有图标为ZIP
+    function downloadAll() {
+      alert('⚠️ 由于浏览器限制，请手动保存每个图标。\n\n更简单的方法：直接将项目中的 icon.svg 文件转换为PNG。\n\n建议使用在线工具：https://cloudconvert.com/svg-to-png');
+    }
+    
+    // 页面加载时自动生成预览
+    window.onload = function() {
+      generateIcons();
+    };
+  </script>
+</body>
+</html>

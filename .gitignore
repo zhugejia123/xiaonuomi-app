@@ -1,0 +1,26 @@
+# Android
+android/captures
+android/.cxx
+android/local.properties
+android/app/build
+android/build
+*.apk
+*.aab
+*.jks
+*.keystore
+
+# Node
+node_modules/
+npm-debug.log*
+
+# IDE
+.idea/
+*.iml
+.gradle/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Capacitor
+android/app/src/main/assets/public

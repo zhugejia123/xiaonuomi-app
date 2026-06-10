@@ -1,0 +1,29 @@
+{
+  "name": "小糯米 - 新生儿成长记录",
+  "short_name": "小糯米",
+  "description": "记录宝宝成长每一刻，智能育儿助手",
+  "start_url": "./ui-prototype.html",
+  "display": "fullscreen",
+  "background_color": "#F1F8E9",
+  "theme_color": "#5B8C5A",
+  "orientation": "portrait",
+  "scope": "./",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "screenshot-1.png",
+      "sizes": "640x1136",
+      "type": "image/png"
+    }
+  ],
+  "categories": ["lifestyle", "family", "health"],
+  "dir": "ltr",
+  "lang": "zh-CN"
+}
